@@ -252,6 +252,42 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     images.forEach(img => imageObserver.observe(img));
+
+    // Remove native controls from all hero videos (mountain pages and others)
+    const heroVideos = document.querySelectorAll('video.hero-video');
+    heroVideos.forEach(video => {
+        // Remove any native controls attribute to avoid showing the browser control bar
+        video.removeAttribute('controls');
+        video.controls = false;
+        // Defensive style to ensure video covers its container
+        if (!video.style.objectFit) video.style.objectFit = 'cover';
+    });
+
+    // Safety hero video: provide play-with-sound user gesture (keeps overlay behavior)
+    const safetyVideo = document.getElementById('safety-hero-video');
+    const playWithSoundBtn = document.getElementById('play-with-sound');
+    if (playWithSoundBtn && safetyVideo) {
+        playWithSoundBtn.addEventListener('click', () => {
+            // Unmute and play on user gesture (required by browsers to allow audio)
+            try {
+                safetyVideo.muted = false;
+                const p = safetyVideo.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {
+                        // ignore play() promise rejection (handled silently)
+                    });
+                }
+            } catch (e) {
+                // ignore errors (best effort)
+            }
+
+            // Hide the overlay button after the user gesture
+            playWithSoundBtn.style.display = 'none';
+
+            // If you want native controls after the user gesture, uncomment below:
+            // safetyVideo.controls = true;
+        });
+    }
     
     // Accessibility improvements
     // Add focus management for mobile menu
